@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DistroFlow</string>
+    <string name="title_activity_main">DistroFlow</string>
+    <string name="package_name">com.distroflow.app</string>
+    <string name="custom_url_scheme">com.distroflow.app</string>
+</resources>

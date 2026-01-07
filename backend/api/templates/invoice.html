@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice #{{ order.id }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+        body {
+            font-family: 'Helvetica', sans-serif;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.4;
+        }
+        .header-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #2563eb; /* Blue divider */
+            padding-bottom: 10px;
+        }
+        .company-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e293b;
+            text-transform: uppercase;
+        }
+        .invoice-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+            text-align: right;
+        }
+        .box-container {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .bill-to {
+            width: 55%;
+            float: left;
+        }
+        .invoice-details {
+            width: 40%;
+            float: right;
+            text-align: right;
+        }
+        .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #64748b;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        .value {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        /* Item Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .items-table th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 10px;
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .items-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        /* Totals */
+        .totals-table {
+            width: 40%;
+            float: right;
+            border-collapse: collapse;
+        }
+        .totals-table td {
+            padding: 8px;
+            text-align: right;
+        }
+        .grand-total {
+            background-color: #2563eb;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 10px !important;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td valign="top">
+                <div class="company-name">DistroFlow Pvt Ltd</div>
+                <div>Industrial Layout, Sector 7</div>
+                <div>Bangalore, KA 560001</div>
+                <div>Phone: +91 98765 43210</div>
+            </td>
+            <td valign="top">
+                <div class="invoice-title">TAX INVOICE</div>
+                <div style="text-align: right; color: #64748b;">Original for Recipient</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="box-container">
+        <div class="bill-to">
+            <div class="label">Billed To</div>
+            <div class="value">{{ order.shop.name }}</div>
+            <div>{{ order.shop.address }}</div>
+            <div><strong>GSTIN:</strong> {{ order.shop.gst|default:"N/A" }}</div>
+            <div><strong>Owner:</strong> {{ order.shop.owner }}</div>
+        </div>
+        <div class="invoice-details">
+            <div class="label">Invoice Number</div>
+            <div class="value">#INV-{{ order.id|stringformat:"04d" }}</div> <div class="label">Date of Issue</div>
+            <div class="value">{{ order.date }}</div>
+
+            <div class="label">Status</div>
+            <div class="value" style="color: {% if order.status == 'APPROVED' %}green{% else %}orange{% endif %};">
+                {{ order.status }}
+            </div>
+        </div>
+        <div style="clear: both;"></div>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th width="5%">#</th>
+                <th width="40%">Item Description</th>
+                <th width="15%" class="text-center">Unit</th>
+                <th width="10%" class="text-center">Qty</th>
+                <th width="15%" class="text-right">Rate</th>
+                <th width="15%" class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                    <strong>{{ item.product.name }}</strong>
+                    <br><span style="font-size: 10px; color: #666;">SKU: {{ item.product.sku }}</span>
+                </td>
+                <td class="text-center" style="text-transform: uppercase;">{{ item.unit }}</td>
+                <td class="text-center">{{ item.qty }}</td>
+                <td class="text-right">{{ item.price }}</td>
+                <td class="text-right"><strong>{{ item.amount }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals-table">
+        <tr>
+            <td>Subtotal:</td>
+            <td><strong>₹{{ order.total_amount }}</strong></td>
+        </tr>
+        <tr>
+            <td>Tax (0%):</td> <td>₹0.00</td>
+        </tr>
+        <tr>
+            <td class="grand-total">Grand Total:</td>
+            <td class="grand-total">₹{{ order.total_amount }}</td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        <p>Thank you for your business!</p>
+        <p>Terms: Payment due within 7 days. | Authorized Signatory</p>
+    </div>
+
+</body>
+</html>

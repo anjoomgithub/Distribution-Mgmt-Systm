@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- 1. Custom Utility: Hide Scrollbar (Used in POS Category Bar) --- */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+/* --- 2. Print Styling Logic (Used in Invoice Component) --- */
+@media print {
+  /* First, hide EVERYTHING on the page */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Ensure the buttons with 'print:hidden' are definitely gone */
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Now, make ONLY the Invoice container visible */
+  /* We target the specific classes used in your Invoice.js */
+  .bg-white.max-w-4xl,
+  .bg-white.max-w-4xl * {
+    visibility: visible;
+  }
+
+  /* Force the invoice to fill the printed page */
+  .bg-white.max-w-4xl {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+/* --- 3. Base Body Styles --- */
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f1f5f9; /* Matches Tailwind bg-slate-100 */
+}
